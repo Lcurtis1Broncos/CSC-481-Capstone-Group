@@ -78,7 +78,7 @@ Separate working-image copies were used for controlled payload embedding; forens
 
 | Item | Details |
 |---|---|
-| Disk size | 8 GiB |
+| Disk size | 8 Gb |
 | Partition start | LBA 2,048 / 1,048,576 bytes |
 | Sector / cluster | 512 / 4,096 bytes |
 | MFT record | 1,024 bytes |
