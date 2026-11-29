@@ -44,7 +44,7 @@ to make an unexplained image pass.
 
 | Demo time | Topic | Slides it reinforces |
 |---|---|---|
-| 0:00–1:00 | Introduce the image and read-only parser | 6–8: parser, geometry and image lineage |
+| 0:00–1:00 | List the lab file records and choose the two demonstration hosts | 5–8: structures, parser, geometry and image lineage |
 | 1:00–2:00 | Inspect the ADS host and named stream | 9: ADS experiment |
 | 2:00–3:00 | Recover and display the ADS marker | 9: ADS experiment |
 | 3:00–4:00 | Inspect the document and calculated slack | 10: slack experiment |
@@ -58,7 +58,7 @@ Lucas can hand over with:
 > We will now show the same workflow in our live environment: identify the
 > storage locations, recover the two markers, and verify what came back.
 
-## 1 Introduce the environment
+## 1 List the files and choose the two examples
 
 Say:
 
@@ -67,6 +67,31 @@ Say:
 > output folder, separate from the source image.
 
 You do not need to show the setup commands or type hash strings during the demo.
+
+Run:
+
+```powershell
+py code/ntfs_image_reader.py $image --list-files 64
+```
+
+Scroll to **MFT file-name listing**. It includes NTFS system entries, the eight
+baseline files and the ADS host. Choose these two entries:
+
+| Record | Host file | What we will demonstrate |
+|---|---|---|
+| 58 | `hostfile.txt` | Its named `CapstoneEvidence` stream is resident: the 36-byte ADS content is inside the MFT record. |
+| 41 | `Testfile.docx` | Its ordinary data is nonresident; the final allocated cluster contains the 25-byte slack marker. |
+
+Say:
+
+> We begin by listing the file records from the image. We will use hostfile.txt
+> to demonstrate the resident ADS, and Testfile.docx to demonstrate data in
+> file slack. The record numbers let us inspect each example more closely.
+
+The number 64 is the number of MFT records scanned, not a file count. This
+bounded scan includes the documented lab examples; it is not a complete
+recursive inventory of an arbitrary volume. The filename listing shows host
+files; the next steps inspect their data attributes and hidden-marker locations.
 
 ## 2 Inspect the ADS host
 
