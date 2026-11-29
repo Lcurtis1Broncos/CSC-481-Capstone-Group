@@ -3,6 +3,12 @@
 Use the [demonstration guide](DEMO_GUIDE.md) for the command sequence,
 speaking notes, expected results, backup workflow, and rehearsal checklist.
 
+The live commands now follow the ADS, slack and verification slides, one
+short command at a time. Setup and full-image hashing are kept outside the
+eight-minute demo. `verify_demo.py` independently checks the recovered files
+against the existing original-payload expectations and prints readable
+PASS/FAIL results; it does not change the parser or recovery implementation.
+
 The [November 25 command check](../reports/evidence/final_demo/README.md)
 confirmed both marker recoveries and source-image preservation. The full
 format is 10 minutes of slides, a separate 8-minute demo, and 5 minutes of Q&A.
