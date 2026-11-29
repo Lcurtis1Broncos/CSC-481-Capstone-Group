@@ -3,8 +3,10 @@
 Use the [demonstration guide](DEMO_GUIDE.md) for the command sequence,
 speaking notes, expected results, backup workflow, and rehearsal checklist.
 
-The live commands now follow the ADS, slack and verification slides, one
-short command at a time. Setup and full-image hashing are kept outside the
+The live commands start with a bounded MFT filename listing, then select
+`hostfile.txt` (record 58) for its resident ADS and `Testfile.docx` (record 41)
+for the slack example. They follow the ADS, slack and verification slides,
+one short command at a time. Setup and full-image hashing are kept outside the
 eight-minute demo. `verify_demo.py` independently checks the recovered files
 against the existing original-payload expectations and prints readable
 PASS/FAIL results; it does not change the parser or recovery implementation.
