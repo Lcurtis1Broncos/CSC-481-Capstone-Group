@@ -7,7 +7,7 @@ Use the existing Python tools from the VS Code PowerShell terminal.
 The confirmed time limit is **8–10 minutes for the entire presentation**.
 Target about three minutes for the live demonstration and five to six minutes
 for the slides and handoffs. Whole-image hashing is preparation and follow-up
-work because the source is about 8 GB.
+work because the source is 8 GiB (8,589,930,496 bytes).
 
 | Elapsed time | Presenter | Focus |
 |---|---|---|
@@ -25,8 +25,9 @@ Use the slides as visual support rather than reading every table or hash.
 - Have Lucas's slides and the report available. Coordinate the handoff after
   his explanation of the lab and the two hiding locations.
 - Check that `NTFS_Forensic_Baseline_ADS_Slack_Working_RAW.dd` is present.
-- Run `py -m unittest discover -s tests -v` before the presentation. The release
-  suite contains 68 tests. Keep its result available rather than scrolling
+- Run `py -m unittest discover -s tests -v` before the presentation. The current
+  branch contains 73 tests; the tagged November 24 release contains 68.
+  Keep the result available rather than scrolling
   through the entire suite during the demonstration.
 - Use a new output directory for every rehearsal. Do not delete or replace
   existing evidence to make a command run again.
@@ -194,7 +195,8 @@ Windows experiment or verify the eight baseline-file hashes.
 The speaking rehearsal and actual elapsed time remain to be confirmed by the presenters.
 # November 25 detection-results talking point
 
-Slide 12 now reports a separate 100-image experiment. Named-stream screening
+Slide 13 now reports a separate 100-image experiment. The reconciled deck has
+17 slides and preserves Lucas's 16 original slides. Named-stream screening
 found all 25 hidden ADS cases but also flagged ten legitimate named streams:
 100% detection and 40% false positives. The slack signature found all 15
 plaintext markers and missed ten transformed markers: 60% detection and

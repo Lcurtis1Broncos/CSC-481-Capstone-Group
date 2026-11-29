@@ -1,220 +1,313 @@
 # CSC 481 Capstone — Final Presentation
 
-## Slide index
+**Updated November 29, 2026 — 17 slides; 8–10 minutes for the full presentation.**
 
-- [Slide 01 — Finding Hidden Data in NTFS](#slide-01--finding-hidden-data-in-ntfs)
-- [Slide 02 — The Problem: Hidden Data Beyond Normal Files](#slide-02--the-problem-hidden-data-beyond-normal-files)
-- [Slide 03 — Project Goals and Success Criteria](#slide-03--project-goals-and-success-criteria)
-- [Slide 04 — Controlled Lab and Evidence Workflow](#slide-04--controlled-lab-and-evidence-workflow)
-- [Slide 05 — What the Parser Understands](#slide-05--what-the-parser-understands)
-- [Slide 06 — Baseline Image: Forensic Geometry](#slide-06--baseline-image-forensic-geometry)
-- [Slide 07 — Evidence Image Lineage](#slide-07--evidence-image-lineage)
-- [Slide 08 — Experiment 1: Alternate Data Stream](#slide-08--experiment-1-alternate-data-stream)
-- [Slide 09 — Experiment 2: File Slack Recovery](#slide-09--experiment-2-file-slack-recovery)
-- [Slide 10 — How Recovery Was Verified](#slide-10--how-recovery-was-verified)
-- [Slide 11 — Recorded Tests and Final Verification](#slide-11--recorded-tests-and-final-verification)
-- [Slide 12 — Verified Results and Remaining Limits](#slide-12--verified-results-and-remaining-limits)
-- [Slide 13 — Engineering and Forensic Lessons](#slide-13--engineering-and-forensic-lessons)
-- [Slide 14 — Project Outcome and Next Steps](#slide-14--project-outcome-and-next-steps)
-- [Slide 15 — Evidence and Source Documents](#slide-15--evidence-and-source-documents)
-- [Slide 16 — Questions?](#slide-16--questions)
-
----
+This outline follows the reconciled PowerPoint: Lucas’s November 28 layout and all 16 original slides are retained. Slide 13 adds the measured detection results. Current test dates, the eight-file hash confirmation, and supported boundaries agree with the final report.
 
 ## Slide 01 — Finding Hidden Data in NTFS
 
-Filesystem steganography, raw-disk parsing, and evidence-based recovery
+NTFS Filesystem Steganography
+
+and Forensic MFT Parser
 
 From a controlled disk image to reproducible forensic findings
 
 Team 3  |  Lucas Curtis & Jeff Perez  |  Fall 2026
 
----
-
 ## Slide 02 — The Problem: Hidden Data Beyond Normal Files
 
-### Alternate Data Streams (ADS)
+Alternate Data Streams (ADS)
 
-NTFS can associate named $DATA streams with a file. Their content may not appear in an ordinary file listing.
+A named $DATA attribute attached to an NTFS file, separate from its normal unnamed stream. ADS can store legitimate metadata or concealed content. Ordinary file listings may omit the stream; forensic tools enumerate and extract it.
 
-### File Slack Space
+File Slack Space
 
-The unused portion of a file’s final allocated cluster may contain bytes not visible in the logical file content.
-
-Investigative question: Can we locate, extract, and verify known hidden payloads without changing the evidence image?
-
----
+Unused bytes between the logical end of a nonresident file and the end of its final allocated cluster. These bytes are outside normal file content and may retain residual or deliberately placed data. Raw-image analysis can locate them.
 
 ## Slide 03 — Project Goals and Success Criteria
 
-- Build a read-only parser for NTFS disk images and MFT records
-- Decode filesystem structures, attributes, and nonresident data runs
-- Identify controlled ADS and file-slack payload locations
-- Recover resident, nonresident, ADS, and bounded slack data
-- Verify outputs using expected lengths, SHA-256 hashes, and regression tests
+Build a read-only parser for NTFS disk images and MFT records
 
----
+Decode filesystem structures, attributes, and nonresident data runs
+
+Identify controlled ADS and file-slack payload locations
+
+Recover resident, nonresident, ADS, and bounded slack data
+
+Verify outputs using expected lengths, SHA-256 hashes, and regression tests
 
 ## Slide 04 — Controlled Lab and Evidence Workflow
 
-**VirtualBox** (NTFS lab disk) → **RAW image** (Preserved .dd) → **Python parser** (MBR + MFT) → **Recovery tool** (Read-only export) → **Validation** (SHA-256 + tests)
+VirtualBox
 
-Separate working-image copies were used for controlled payload embedding; forensic reads and exports were performed without modifying the source image.
+Create dedicated disk; disable BitLocker; add known files
 
----
+→
+
+RAW image
+
+Export .dd; hash and preserve source; create test copies
+
+→
+
+Python parser
+
+Read MBR, boot sector, MFT and data runs
+
+→
+
+Recovery tool
+
+Locate named streams and bounded slack; export bytes
+
+→
+
+Validation
+
+Compare lengths and hashes; run regression tests
+
+Controlled ADS and slack markers were documented before recovery. Slack embedding used a separate working copy; read-only extraction and before/after SHA-256 checks protected the analyzed image.
 
 ## Slide 05 — What the Parser Understands
 
-| Item | Details |
-|---|---|
-| MBR / NTFS boot | Partition offset, sector and cluster geometry |
-| MFT records | Record signatures, file names, metadata |
-| $DATA attributes | Resident data, named ADS, nonresident extents |
-| Data runs / slack | Fragment mapping and final-cluster unused bytes |
+MBR / NTFS boot
 
----
+Partition offset, sector and cluster geometry
 
-## Slide 06 — Baseline Image: Forensic Geometry
+MFT records
 
-| Item | Details |
-|---|---|
-| Disk size | 8 Gb |
-| Partition start | LBA 2,048 / 1,048,576 bytes |
-| Sector / cluster | 512 / 4,096 bytes |
-| MFT record | 1,024 bytes |
-| First MFT offset | 3,222,274,048 bytes |
-| Volume serial | 461C98171C9803D9 |
+Record signatures, file names, metadata
 
----
+$DATA attributes
 
-## Slide 07 — Evidence Image Lineage
+Resident data, named ADS, nonresident extents
 
-| Evidence ID | Image | Finding |
-|---|---|---|
-| E-001 | BitLocker baseline | Retained; not usable for NTFS parsing |
-| E-002 | Unencrypted baseline | Validated NTFS boot and MFT |
-| E-003 | Eight-file image | Known-file name and size checks |
-| E-004 | ADS-created image | Named stream and 36-byte marker |
-| E-005 | ADS + slack working | 25-byte slack marker and recovery |
+Data runs / slack
 
----
+Fragment mapping and final-cluster unused bytes
 
-## Slide 08 — Experiment 1: Alternate Data Stream
+## Slide 06 — Our Tool: What Makes a Good MFT Parser?
 
-### Controlled payload
+Interpret metadata accurately
 
-- Host: hostfile.txt  •  MFT record 58
-- Stream: CapstoneEvidence
-- Marker: CAPSTONE_ADS_TEST_20261001_Team3_001
-- Payload: 36 bytes
+Validate FILE signatures and sector fixups; decode names, timestamps and $DATA attributes.
 
-### Forensic outcome
+Recover the correct bytes
+
+Distinguish resident data from cluster extents; follow data runs in logical order.
+
+Fail safely
+
+Reject malformed records, unsupported streams and unsafe output paths; never guess offsets.
+
+Produce defensible evidence
+
+Python reader and recovery tool report offsets, lengths and hashes; preserve the source image.
+
+## Slide 07 — Baseline Image: Forensic Geometry
+
+Disk size
+
+8 GiB
+
+Partition start
+
+LBA 2,048 / 1,048,576 bytes
+
+Sector / cluster
+
+512 / 4,096 bytes
+
+MFT record
+
+1,024 bytes
+
+First MFT offset
+
+3,222,274,048 bytes
+
+Volume serial
+
+461C98171C9803D9
+
+## Slide 08 — Evidence Image Lineage
+
+E-001
+
+BitLocker baseline
+
+Retained; not usable for NTFS parsing
+
+E-002
+
+Unencrypted baseline
+
+Validated NTFS boot and MFT
+
+E-003
+
+Eight-file image
+
+Known-file name and size checks
+
+E-004
+
+ADS-created image
+
+Named stream and 36-byte marker
+
+E-005
+
+ADS + slack working
+
+25-byte slack marker and recovery
+
+## Slide 09 — Experiment 1: Alternate Data Stream
+
+Controlled payload
+
+Host: hostfile.txt  •  MFT record 58
+
+Stream: CapstoneEvidence
+
+Marker: CAPSTONE_ADS_TEST_20261001_Team3_001
+
+Payload: 36 bytes
+
+Forensic outcome
 
 Parser identified the named resident $DATA attribute. Recovery produced 36 bytes with a SHA-256 matching the independently recorded payload value.
 
-SHA-256  E3CB29B996899849E804A8FD7DB33F7CCECBCB2569005353BD082D320D0D997E
+## Slide 10 — Experiment 2: File Slack Recovery
 
----
+Target file
 
-## Slide 09 — Experiment 2: File Slack Recovery
+Testfile.docx  •  MFT record 41
 
-### Target file
+Logical size: 13,437 bytes
 
-- Testfile.docx  •  MFT record 41
-- Logical size: 13,437 bytes
-- Allocated size: 16,384 bytes
-- Cluster size: 4,096 bytes
-- Final cluster: LCN 3,662
+Allocated size: 16,384 bytes
 
-### Bounded extraction
+Cluster size: 4,096 bytes
 
-- Slack start: image byte 16,049,277
-- Available slack: 2,947 bytes
-- Known marker: 25 bytes
-- Recovered: 25 bytes
-- Expected SHA-256: matched
+Final cluster: LCN 3,662
 
-Slack calculation: 16,384 allocated − 13,437 logical = 2,947 unused bytes
+Bounded extraction
 
----
+Slack start: image byte 16,049,277
 
-## Slide 10 — How Recovery Was Verified
+Available slack: 2,947 bytes
 
-| Item | Details |
-|---|---|
-| 1  Locate | Parse MFT, attributes, and data runs |
-| 2  Extract | Export only the requested stream or slack range |
-| 3  Compare | Check byte count and original SHA-256 |
-| 4  Preserve | Verify source-image hash before and after |
+Known marker: 25 bytes
 
----
+Recovered: 25 bytes
 
-## Slide 11 — Recorded Tests and Final Verification
+Expected SHA-256: matched
 
-| Item | Details |
-|---|---|
-| 73 / 73 | Current report-branch tests passed, November 25 |
-| 8 / 8 | Original-file hashes matched; team-confirmed November 25 |
-| 2 / 2 | Known payload hashes matched |
-| Source image unchanged | SHA-256 before = SHA-256 after |
+## Slide 11 — How Recovery Was Verified
 
-Tagged release: 68 tests and seven checks (November 24). Report: 50 recovery samples and 100 detection images. The earlier November 15 lab suite had 64 tests.
+1  Locate
 
----
+Parse MFT, attributes, and data runs
 
-## Slide 12 — Detection Results and Scope
+2  Extract
 
-### ADS screening
+Export only the requested stream or slack range
 
-25 / 25 hidden streams flagged. 100% detection, 0% evasion, 40% false-positive rate. Legitimate streams also need review.
+3  Compare
 
-### Slack signature search
+Check byte count and original SHA-256
 
-15 / 25 hidden markers flagged. 60% detection, 40% evasion, 0% false-positive rate. All ten transformed markers were missed.
+4  Preserve
 
-100 synthetic images, 50 per rule. Known records and a fixed marker; these are not real-world population rates. See `reports/evidence/final_detection/` for all labels and decisions. Fragmented MFT storage, attribute lists, encrypted recovery and general unknown-payload discovery remain outside scope.
+Verify source-image hash before and after
 
----
+## Slide 12 — Recorded Tests and Final Verification
 
-## Slide 13 — Engineering and Forensic Lessons
+73 / 73
 
-- Filesystem metadata can reveal content not shown in ordinary file views.
-- Resident and nonresident data require different extraction logic.
-- Data-run decoding matters when files are fragmented.
-- Expected lengths alone do not prove byte-for-byte integrity.
-- Reproducible tests, failure handling, and hashes make findings defensible.
+Current tests passed · Nov 25
 
----
+8 / 8
 
-## Slide 14 — Project Outcome and Next Steps
+Original-file hashes matched
 
-### What we demonstrated
+2 / 2
 
-A read-only NTFS parser and recovery workflow can locate and recover controlled ADS and file-slack payloads with matching SHA-256 evidence.
+Known payload hashes matched
 
-### What remains
+Source image unchanged
 
-Rehearse the 8–10-minute presentation, confirm handoffs, deliver the live demonstration, and submit final materials. The report is signed and dated.
+SHA-256 before = SHA-256 after
 
-Bottom line: we connected filesystem structure → hidden bytes → recovery → independent verification.
+Eight file hash matches: team-confirmed Nov 25. Release: 68 tests + 7 checks (Nov 24); 50 recovery + 100 detection cases.
 
----
+## Slide 13 — Detection Results and Scope
 
-## Slide 15 — Evidence and Source Documents
+ADS screening
 
-- docs/Baseline Evidence.md  •  image lineage and SHA-256 register
-- docs/week6_known_file_manifest.md  •  eight-file validation
-- docs/week7_ads_payload_manifest.md  •  controlled ADS
-- reports/evidence/week8/w8_slack_payload_manifest.json  •  slack marker
-- reports/evidence/week13/  •  regression and recovery validation
-- docs/baseline_hash_verification.md  •  eight original-file hash matches
+25 / 25 hidden streams flagged
 
----
+100% detection · 0% evasion
 
-## Slide 16 — Questions?
+40% false-positive rate
 
-NTFS Filesystem Steganography & Forensic MFT Parser
+Legitimate streams also flagged.
 
-Evidence-based recovery of hidden ADS and slack-space payloads
+Slack signature search
 
-Repository: github.com/Lcurtis1Broncos/CSC-481-Capstone-Group
+15 / 25 hidden markers flagged
+
+60% detection · 40% evasion
+
+0% false-positive rate
+
+10 transformed markers missed.
+
+100 synthetic images, 50 per rule; 80% accuracy each. Known records and a fixed marker; not population rates.
+
+## Slide 14 — Engineering and Forensic Lessons
+
+Filesystem metadata can reveal content not shown in ordinary file views.
+
+Resident and nonresident data require different extraction logic.
+
+Data-run decoding matters when files are fragmented.
+
+Expected lengths alone do not prove byte-for-byte integrity.
+
+Reproducible tests, failure handling, and hashes make findings defensible.
+
+## Slide 15 — Desired Outcome vs. Achieved Outcome
+
+Desired outcome
+
+Build a reliable read-only NTFS parser; locate hidden ADS and slack; recover known payloads accurately; validate results with hashes and tests without altering evidence.
+
+Achieved outcome
+
+Recovered the 36-byte ADS and 25-byte slack markers with matching SHA-256. All eight baseline-file hashes matched (team-confirmed Nov 25). Source image preserved.
+
+Scope limits: fragmented MFT, attribute lists, encrypted recovery and general unknown-payload discovery.
+
+## Slide 16 — Evidence and Source Documents
+
+docs/Baseline Evidence.md  •  image lineage and SHA-256 register
+
+docs/week6_known_file_manifest.md  •  eight-file validation
+
+docs/week7_ads_payload_manifest.md  •  controlled ADS
+
+reports/evidence/week8/w8_slack_payload_manifest.json  •  slack marker
+
+reports/evidence/week13/  •  regression and recovery validation
+
+reports/FORENSIC_EVIDENCE_CATALOG.md  •  screenshot index
+
+## Slide 17 — Questions?
+
+## Evidence and speaking notes
+
+The PPTX speaker notes retain Lucas’s existing notes and add sources for the updated verification, hash confirmation and detection findings. Use [the demonstration guide](DEMO_GUIDE.md) for the live commands and handoffs. The added detection slide should take about 30 seconds within the existing time limit.
+
+Detection data: [results and definitions](../reports/evidence/final_detection/README.md). Original-file comparison: [dated confirmation](../docs/baseline_hash_verification.md).
