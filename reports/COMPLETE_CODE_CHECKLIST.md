@@ -4,6 +4,11 @@
 
 **Release tag:** `v1.0-final`
 
+**GitHub Release published:** November 29, 2026 —
+[v1.0-final - Complete Code](https://github.com/Lcurtis1Broncos/CSC-481-Capstone-Group/releases/tag/v1.0-final).
+Publication uses the existing verified commit `06eb0ff`; the tag has not moved.
+The November 24 validation below remains the recorded release test run.
+
 ## Assignment requirements
 
 | Requirement | Completion evidence |
@@ -57,5 +62,7 @@ match the recorded recovered-file hashes; see the
 logs and immutable `v1.0-final` tag retain their dated state.
 
 The final technical report, slides, and presentation are separate deliverables.
-The team leader must submit the tagged repository URL to the course site;
-creating the GitHub release reference does not perform that submission.
+The team leader must submit the complete repository/release link or ZIP as
+instructed in Canvas. The source archives on the release page provide the
+tagged repository. Publishing the release does not perform the Canvas submission.
+The report PDF and slides must be uploaded directly to Canvas separately.

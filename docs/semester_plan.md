@@ -158,3 +158,13 @@ summary, contribution record, and demonstration guide are prepared. Milestone
 8 remains open for the joint rehearsal, live presentation/demonstration, and
 course-site submission confirmations. See the
 [completion checklist](../reports/SEMESTER_COMPLETION_CHECKLIST.md).
+
+**Professor's final clarification, recorded November 29, 2026:** Delivery is
+10 minutes of slideshow presentation, followed by an 8-minute live demo and
+5-minute Q&A. One member may host and screen-share the demo environment;
+the other may participate through Microsoft Teams remote control. The final
+report PDF and presentation slides must be uploaded directly to Canvas;
+GitHub copies are optional for those documents. Complete Code retains the
+GitHub repository/release requirement and `v1.0-final` tag. The 25–35-page
+report limit applies only to the main body, excluding preliminary material,
+references and appendices.

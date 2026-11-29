@@ -4,29 +4,59 @@ Demonstrate how the parser identifies the known ADS and document slack,
 then recover both markers and compare their lengths and SHA-256 hashes.
 Use the existing Python tools from the VS Code PowerShell terminal.
 
-The confirmed time limit is **8–10 minutes for the entire presentation**.
-Target about three minutes for the live demonstration and five to six minutes
-for the slides and handoffs. Whole-image hashing is preparation and follow-up
-work because the source is about 8 GB.
+The professor's clarified format is **10 minutes of slides, then an 8-minute
+live demonstration, then 5 minutes of Q&A** (23 minutes total).
+Complete the slideshow before switching to the terminal. Whole-image hashing
+is preparation and follow-up work because the source is 8 GiB
+(8,589,930,496 bytes); it can take several minutes.
 
-| Elapsed time | Presenter | Focus |
+| Session time | Presenter | Focus |
 |---|---|---|
-| 0:00–3:00 | Lucas | Problem, lab, and method; highlight the essential slide details. |
-| 3:00–6:00 | Jeff | Locate the streams, recover both markers, and show the comparisons. |
-| 6:00–8:00 | Lucas | Results, limitations, and conclusion. |
-| 8:00–9:00 | Both | Buffer for transitions or a slower command. |
+| 0:00–10:00 | Lucas leads; Jeff contributes technical explanations | Complete the 17-slide presentation, including results and limitations. |
+| 10:00–18:00 | Jeff hosts; Lucas participates | Run the separate demonstration below. |
+| 18:00–23:00 | Both | Answer questions. |
 
 Use the slides as visual support rather than reading every table or hash.
+
+## Demo host and handoff
+
+Only one member needs to host and screen-share the environment. Jeff's laptop
+is the suggested host because it contains the working image and tools.
+The professor permits Lucas to participate using Microsoft Teams remote
+control; both members can also explain the results verbally. Agree on the
+handoff before the session.
+
+At the end of the slides, Lucas can say:
+
+> We will now switch to our live environment. Jeff will show how the parser
+> identifies the two storage locations, recovers their contents, and verifies
+> the results. I will help explain the findings.
+
+## Eight-minute demo schedule
+
+Times below restart at zero when the live demonstration begins.
+
+| Demo time | Action |
+|---|---|
+| 0:00–0:45 | Explain the image, read-only recovery and two hiding locations. |
+| 0:45–2:00 | Show records 41 and 58; explain resident/nonresident content and slack. |
+| 2:00–3:15 | Recover the named ADS; show 36 bytes and the original-hash match. |
+| 3:15–4:30 | Recover the bounded slack marker; show 25 bytes and its hash match. |
+| 4:30–5:30 | Display both marker strings and independently hash the output files. |
+| 5:30–6:30 | Demonstrate refusal to overwrite an existing output file. |
+| 6:30–7:30 | Explain the three hash comparisons, evidence provenance and scope limits. |
+| 7:30–8:00 | Summarize the observed results and transition to Q&A. |
 
 ## Before presenting
 
 - Open the repository folder in VS Code and increase the terminal text size
   until commands and results are readable on screen.
-- Have Lucas's slides and the report available. Coordinate the handoff after
-  his explanation of the lab and the two hiding locations.
+- Have the slides, signed report and saved evidence available. Complete the
+  10-minute slideshow before handing over to the separate live demonstration.
 - Check that `NTFS_Forensic_Baseline_ADS_Slack_Working_RAW.dd` is present.
-- Run `py -m unittest discover -s tests -v` before the presentation. The release
-  suite contains 68 tests. Keep its result available rather than scrolling
+- Run `py -m unittest discover -s tests -v` before the presentation. The current
+  branch contains 73 tests; the tagged November 24 release contains 68.
+  Keep the result available rather than scrolling
   through the entire suite during the demonstration.
 - Use a new output directory for every rehearsal. Do not delete or replace
   existing evidence to make a command run again.
@@ -121,7 +151,53 @@ Say:
 > We recover those 25 bytes instead of exporting the whole unused tail.
 > Their hash matches the original slack-payload manifest.
 
-## 5 Explain verification and limitations
+## 5 Show the recovered content and independently hash it
+
+```powershell
+Get-Content -LiteralPath (Join-Path $demoOutput 'ads.bin') -Raw
+Get-Content -LiteralPath (Join-Path $demoOutput 'slack.bin') -Raw
+$demoAdsFileHash = (Get-FileHash -LiteralPath (Join-Path $demoOutput 'ads.bin') -Algorithm SHA256).Hash
+$demoSlackFileHash = (Get-FileHash -LiteralPath (Join-Path $demoOutput 'slack.bin') -Algorithm SHA256).Hash
+"ADS output file matches original: $($demoAdsFileHash -eq 'E3CB29B996899849E804A8FD7DB33F7CCECBCB2569005353BD082D320D0D997E')"
+"Slack output file matches original: $($demoSlackFileHash -eq '3BF8F582FF237AD7F739D39EDCF54CB35E0E6FDFD75AD47CA55F3598629390F2')"
+```
+
+Expected strings: `CAPSTONE_ADS_TEST_20261001_Team3_001` and
+`TEAM3_SLACK_TEST_20261008`. Both independent file-hash comparisons should be
+True. These are deliberate plaintext laboratory markers, not encrypted data.
+
+Say:
+
+> We can now see the recovered bytes. PowerShell independently calculates
+> their hashes from the output files, and they agree with the original marker
+> manifests. This checks more than a filename or a matching byte count.
+
+## 6 Show a controlled safety refusal
+
+The ADS output already exists from step 3. Repeat the export to that same
+destination without removing it:
+
+```powershell
+$demoProtectedOutput = Join-Path $demoOutput 'ads.bin'
+$demoProtectedHashBefore = (Get-FileHash -LiteralPath $demoProtectedOutput -Algorithm SHA256).Hash
+py code/ntfs_recovery.py $demoImage --record 58 --stream CapstoneEvidence --output $demoProtectedOutput
+$demoRefusalCode = $LASTEXITCODE
+$demoProtectedHashAfter = (Get-FileHash -LiteralPath $demoProtectedOutput -Algorithm SHA256).Hash
+"Existing output refused: $($demoRefusalCode -eq 2)"
+"Existing output unchanged: $($demoProtectedHashBefore -eq $demoProtectedHashAfter)"
+if ($demoRefusalCode -ne 2 -or $demoProtectedHashBefore -ne $demoProtectedHashAfter) { throw 'Unexpected safety-test result. Stop and investigate.' }
+```
+
+Expected: a destination error, exit code 2, and True for both comparisons.
+This is an intentional negative test. Do not delete the output or alter the
+image to make it succeed.
+
+Say:
+
+> The extractor refuses to overwrite an existing file. That error is the
+> expected result of this safety test, and the existing output stayed unchanged.
+
+## 7 Explain verification and limitations
 
 Say:
 
@@ -145,7 +221,20 @@ hash the complete source before and after each export. The saved historical
 JSON reports demonstrate that reporting workflow. Run the final source
 check below before claiming preservation for this new demonstration.
 
-Hand back to Lucas for the project conclusion and questions.
+Add:
+
+> These are controlled recovery results. Fragmented MFT storage, attribute
+> lists, encrypted recovery and general unknown-payload discovery remain
+> outside our implemented scope.
+
+Close the demo:
+
+> We located the two documented storage locations, recovered both markers,
+> matched their original hashes, and demonstrated safe output handling.
+> We are ready for questions.
+
+Do not claim this new run preserved the entire image until the follow-up hash
+finishes and matches. Saved earlier evidence can be shown as a dated prior run.
 
 ## After the demonstration
 
@@ -175,6 +264,19 @@ record numbers and offsets from the Windows lab image. It demonstrates
 supported recovery and failure handling but does not replace the original
 Windows experiment or verify the eight baseline-file hashes.
 
+## Five-minute Q&A preparation
+
+- **Why not use length alone?** Different content can have the same length;
+  comparison with the original SHA-256 checks content integrity.
+- **What is resident data?** Content stored inside the MFT record. Nonresident
+  content is stored in clusters identified by data runs.
+- **Why recover only 25 slack bytes?** The known marker is 25 bytes; the available
+  tail is 2,947 bytes. Our bounded selection exports only the documented payload.
+- **Does ADS prove malicious concealment?** No. Legitimate streams caused false
+  positives in our screening experiment.
+- **Why did the slack detector miss transformed markers?** It searched for a
+  fixed plaintext signature. Altered bytes did not match that signature.
+
 ## Rehearsal checklist
 
 - [ ] Lucas and Jeff have agreed on the handoff and speaking order.
@@ -183,8 +285,10 @@ Windows experiment or verify the eight baseline-file hashes.
 - [ ] ADS recovery returns 36 bytes and its comparison is True.
 - [ ] Slack recovery returns 25 bytes and its comparison is True.
 - [ ] The source-image hash matches after the run.
-- [ ] The full presentation fits 8–10 minutes, including the approximately
-      three-minute demonstration.
+- [ ] The slides fit 10 minutes, followed by a separate 8-minute demonstration.
+- [ ] Both members are prepared for 5 minutes of Q&A.
+- [ ] One demo host is chosen and any Teams remote-control handoff is agreed.
+- [ ] Output-file hashes match and the intentional overwrite refusal behaves as expected.
 - [ ] Both presenters can explain resident content, nonresident content,
       slack, and the three kinds of hashes.
 - [ ] Slides use dated test counts and the current eight-file plan.
@@ -194,7 +298,8 @@ Windows experiment or verify the eight baseline-file hashes.
 The speaking rehearsal and actual elapsed time remain to be confirmed by the presenters.
 # November 25 detection-results talking point
 
-Slide 12 now reports a separate 100-image experiment. Named-stream screening
+Slide 13 now reports a separate 100-image experiment. The reconciled deck has
+17 slides and preserves Lucas's 16 original slides. Named-stream screening
 found all 25 hidden ADS cases but also flagged ten legitimate named streams:
 100% detection and 40% false positives. The slack signature found all 15
 plaintext markers and missed ten transformed markers: 60% detection and
@@ -204,6 +309,7 @@ plaintext markers and missed ten transformed markers: 60% detection and
 Explain: "A named stream is a reason to inspect, not proof of concealment.
 A literal marker search can miss changed bytes. These rates describe our
 constructed test cases, not all Windows files." Keep this to about 30 seconds
-within the existing 8–10-minute presentation. No extra live run is necessary.
+within the 10-minute slideshow. The separate live demo has its own eight-minute
+slot; no additional detection-campaign run is needed during that slot.
 The latest report-branch suite passed 73 tests; the tagged release passed
 68 tests and seven acceptance checks on November 24.
