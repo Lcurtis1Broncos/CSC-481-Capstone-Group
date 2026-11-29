@@ -2,6 +2,11 @@
 
 Store the midterm report and final report in this folder.
 
+**Final submission clarification:** Upload the signed report PDF directly to
+Canvas and submit the presentation slides there as well. GitHub copies are
+optional for those documents. The Complete Code assignment separately requires
+the complete code repository/release tagged `v1.0-final`.
+
 - [Project summary](PROJECT_SUMMARY.md): purpose, implementation, results,
   contributions, lessons and scope.
 - [Semester completion checklist](SEMESTER_COMPLETION_CHECKLIST.md): milestone

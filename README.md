@@ -32,6 +32,11 @@ The final written materials are complete. The joint speaking rehearsal, live
 presentation/demonstration and course-site submissions require confirmation
 before the semester plan is closed.
 
+The professor's final format is **10 minutes of slides + 8 minutes of live
+demo + 5 minutes of Q&A**. Upload the report PDF and slides directly to Canvas;
+GitHub copies of those documents are optional. The code assignment retains
+its GitHub repository/release and `v1.0-final` tag requirements.
+
 ## Installation
 
 1. Install Git and Python 3.11 or later.
@@ -45,6 +50,11 @@ before the semester plan is closed.
 No external Python packages are required.
 
 ## Complete-code submission (`v1.0-final`)
+
+The [Complete Code GitHub Release](https://github.com/Lcurtis1Broncos/CSC-481-Capstone-Group/releases/tag/v1.0-final)
+was published November 29 using the unchanged code tag verified November 24.
+Use its repository/source archive for the Complete Code assignment; upload
+the final report PDF and slides directly to Canvas as separate deliverables.
 
 After cloning, select the submitted release with `git checkout v1.0-final`.
 Run these commands from the repository root (Windows uses `py`; on other

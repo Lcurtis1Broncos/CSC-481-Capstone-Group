@@ -1,6 +1,6 @@
 # CSC 481 Capstone — Final Presentation
 
-**Updated November 29, 2026 — 17 slides; 8–10 minutes for the full presentation.**
+**Updated November 29, 2026 — 17 slides: 10-minute slideshow, separate 8-minute demo, then 5-minute Q&A.**
 
 This outline follows the reconciled PowerPoint: Lucas’s November 28 layout and all 16 original slides are retained. Slide 13 adds the measured detection results. Current test dates, the eight-file hash confirmation, and supported boundaries agree with the final report.
 

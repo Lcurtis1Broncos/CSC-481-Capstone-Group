@@ -27,6 +27,7 @@ rehearsal, live delivery, and course-site submission confirmations.
 - [x] Test results, expected failure cases, supported boundaries and limitations.
 - [x] Reproducible synthetic dataset and execution instructions.
 - [x] Code release identified by immutable tag `v1.0-final`.
+- [x] [GitHub Release published November 29](https://github.com/Lcurtis1Broncos/CSC-481-Capstone-Group/releases/tag/v1.0-final), using the existing verified code tag.
 - [x] Final report, with both signatures and dates on PDF page 2.
 - [x] Final presentation slides and matching outline.
 - [x] Standalone [project summary](PROJECT_SUMMARY.md).
@@ -35,12 +36,21 @@ rehearsal, live delivery, and course-site submission confirmations.
 
 ## Remaining Delivery Confirmations
 
-- [ ] Lucas and Jeff complete an 8–10-minute speaking rehearsal with the live
-  demonstration, agreed handoffs, readable screen sharing and backup evidence.
+- [ ] Lucas and Jeff rehearse 10 minutes of slides, followed by a separate
+  8-minute demonstration and 5-minute Q&A, with agreed handoffs, readable
+  screen sharing and backup evidence. One member hosts the demo environment;
+  the other may participate through Teams remote control.
 - [ ] Deliver the presentation and parser/recovery demonstration. The semester
   plan lists November 29; follow the professor's assigned presentation slot.
-- [ ] Team leader submits the required code/release and final-report URLs to
-  the course site and checks the submission receipts.
+- [ ] Team leader uploads the signed final report **PDF directly to Canvas**
+  and checks the submission receipt. Its 35 chapter pages meet the 25–35-page
+  main-body requirement; preliminary pages, references and appendices are excluded.
+- [ ] Team leader uploads the final **presentation slides directly to Canvas**
+  and checks the submission receipt. GitHub publication of the report/slides
+  is optional and does not replace these Canvas uploads.
+- [ ] Team leader submits the complete code repository or ZIP as instructed
+  in Complete Code, with source, datasets or generation scripts, execution
+  README, and the GitHub release/tag `v1.0-final`.
 
 GitHub publication makes the files available for review; it does not complete
 the course-site submission or establish that the live presentation occurred.
