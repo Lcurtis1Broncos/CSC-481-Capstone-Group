@@ -308,6 +308,6 @@ reports/FORENSIC_EVIDENCE_CATALOG.md  •  screenshot index
 
 ## Evidence and speaking notes
 
-The PPTX speaker notes retain Lucas’s existing notes and add sources for the updated verification, hash confirmation and detection findings. Use [the demonstration guide](DEMO_GUIDE.md) for the live commands and handoffs. The added detection slide should take about 30 seconds within the existing time limit.
+The PPTX speaker notes retain Lucas’s existing notes and add sources for the updated verification, hash confirmation and detection findings. Live command and handoff instructions are maintained locally. The added detection slide should take about 30 seconds within the existing time limit.
 
 Detection data: [results and definitions](../reports/evidence/final_detection/README.md). Original-file comparison: [dated confirmation](../docs/baseline_hash_verification.md).

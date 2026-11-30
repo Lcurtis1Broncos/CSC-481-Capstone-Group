@@ -22,5 +22,6 @@ comparison for the eight baseline files is implied by these marker checks.
 
 The comparison JSON was saved by the PowerShell command check. The fast
 recovery commands did not use the integrated Python `--report` option.
-See the [demonstration guide](../../../presentation/DEMO_GUIDE.md) for the
-speaking sequence, commands, original expectations, and rehearsal checklist.
+The speaking sequence, commands and rehearsal checklist are maintained in
+local presenter notes. The recorded expectations and results remain in the
+saved comparison linked above.

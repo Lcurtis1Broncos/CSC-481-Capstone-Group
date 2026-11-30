@@ -80,7 +80,7 @@ and course-site submissions require the presenters' completion and confirmation.
 
 - [Signed and dated final report](NTFS_Filesystem_Steganography_and_Forensic_MFT_Parser_final_report.pdf)
 - [Presentation](../presentation/CSC481_NTFS_Capstone_Final_Presentation.pptx)
-- [Demonstration guide](../presentation/DEMO_GUIDE.md)
+- Demonstration and rehearsal notes (maintained locally).
 - [Semester completion checklist](SEMESTER_COMPLETION_CHECKLIST.md)
 - [Code release verification](COMPLETE_CODE_CHECKLIST.md)
 - [Detection results](evidence/final_detection/README.md)

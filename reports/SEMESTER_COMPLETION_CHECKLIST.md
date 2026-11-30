@@ -60,5 +60,5 @@ Close milestone 8 only when these confirmations are supplied.
 
 - [Semester plan](../docs/semester_plan.md)
 - [Signed and dated final report](NTFS_Filesystem_Steganography_and_Forensic_MFT_Parser_final_report.pdf)
-- [Demonstration and rehearsal guide](../presentation/DEMO_GUIDE.md)
+- Demonstration and rehearsal notes are maintained locally.
 - [Code release checklist](COMPLETE_CODE_CHECKLIST.md)
