@@ -28,3 +28,5 @@ reports/evidence/week12/recovered*/
 reports/final_report/main_signed.pdf
 reports/final_report/main_signed_dated.pdf
 reports/final_report/signed_prior_version_received_2026-11-25.pdf
+# Presenter notes are kept locally rather than published with the project.
+/presentation/DEMO_GUIDE.md

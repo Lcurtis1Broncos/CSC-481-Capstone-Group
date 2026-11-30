@@ -26,7 +26,7 @@ for controlled `.dd` images.
 - [Project summary](reports/PROJECT_SUMMARY.md)
 - [Semester completion checklist](reports/SEMESTER_COMPLETION_CHECKLIST.md)
 - [Final presentation](presentation/CSC481_NTFS_Capstone_Final_Presentation.pptx)
-- [Demonstration guide](presentation/DEMO_GUIDE.md)
+- Demonstration and rehearsal notes are maintained locally.
 
 The final written materials are complete. The joint speaking rehearsal, live
 presentation/demonstration and course-site submissions require confirmation

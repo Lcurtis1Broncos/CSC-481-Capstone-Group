@@ -1,7 +1,8 @@
 # Presentation
 
-Use the [demonstration guide](DEMO_GUIDE.md) for the command sequence,
-speaking notes, expected results, backup workflow, and rehearsal checklist.
+The demonstration command sequence, speaking notes and rehearsal checklist
+are maintained locally. This folder publishes the slides, matching outline
+and read-only verification helper.
 
 The live commands start with a bounded MFT filename listing, then select
 `hostfile.txt` (record 58) for its resident ADS and `Testfile.docx` (record 41)
